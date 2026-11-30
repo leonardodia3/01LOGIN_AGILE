@@ -1,0 +1,18 @@
+import {mkdirSync,writeFileSync,rmSync,readFileSync,existsSync} from 'node:fs';
+import {spawnSync} from 'node:child_process';
+import {panel} from './panel-pruebas.mjs';
+const modo=process.argv[2];
+const cat=JSON.parse(readFileSync('docs/casos-trazables.json','utf8'));
+const esWeb=c=>c.tipo==='WEB/Chromium';
+const grupos={unitarias:['tests/unitarias.test.js'],pruebas:['tests/unitarias.test.js',...cat.filter(c=>!esWeb(c)).map(c=>c.archivo)],navegador:[...cat.filter(esWeb).map(c=>c.archivo),'tests/WEB-02_credenciales_incorrectas.test.js'],principales:cat.map(c=>c.archivo)};
+if(!grupos[modo])throw Error('Modo de prueba desconocido');
+mkdirSync('evidencias',{recursive:true});const base='evidencias/'+modo;rmSync(base+'.xml',{force:true});
+const p=spawnSync(process.execPath,['--test','--test-concurrency=1','--test-reporter=spec','--test-reporter=junit','--test-reporter-destination=stdout','--test-reporter-destination='+base+'.xml',...grupos[modo]],{encoding:'utf8',maxBuffer:20*1024*1024});
+const log=`Node ${process.version}\nFecha UTC: ${new Date().toISOString()}\nCódigo de salida: ${p.status}\n\n${p.stdout||''}\n${p.stderr||''}${p.error||''}`;writeFileSync(base+'.txt',log);process.stdout.write(log);
+const xml=existsSync(base+'.xml')?readFileSync(base+'.xml','utf8'):'';
+const stats=Object.fromEntries(['tests','pass','fail','cancelled','skipped','todo'].map(k=>[k,Number(xml.match(new RegExp(`<!-- ${k} (\\d+) -->`))?.[1]??-1)]));
+const totalEsperado={unitarias:14,pruebas:32,navegador:12,principales:29}[modo];
+const ids=modo==='unitarias'?[]:cat.filter(c=>modo==='principales'||esWeb(c)===(modo==='navegador')).map(c=>c.id);
+const good=p.status===0&&stats.tests===totalEsperado&&stats.pass===stats.tests&&['fail','cancelled','skipped','todo'].every(k=>stats[k]===0)&&ids.every(id=>xml.includes('name="'+id+' |'));
+const tr=modo==='unitarias'?{status:0}:spawnSync(process.execPath,['scripts/trazabilidad.mjs',base+'.xml'],{encoding:'utf8'});if(tr.stdout)process.stdout.write(tr.stdout);if(tr.stderr)process.stderr.write(tr.stderr);process.exitCode=good&&tr.status===0?0:1;
+panel({xmlPath:base+'.xml',htmlPath:base+'.html',title:'Biblioteca UPAO | HU-01 | '+modo,exitCode:process.exitCode,scope:'Resultado de '+modo+' para la primera entrega, no de todo el sistema. Esperadas: '+totalEsperado+'.'});

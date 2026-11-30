@@ -1,0 +1,42 @@
+VALIDACIÓN — LOGIN_AGILE: 29 ARCHIVOS INDIVIDUALES
+
+Trazabilidad estática: 29/29 casos únicos, un archivo .test.js por CP. 18 API + 11 Chromium. 14 UT y 1 WEB complementaria separadas. Se preservaron los cuerpos de los casos originales; la simulación de avance de reloj en CP-01-05 usa una función del soporte común.
+README, índice, CSV y catálogo JSON actualizados. Sintaxis de pruebas y scripts: aprobada. Se conserva el flujo de GitHub Actions y el aislamiento de las bases de datos.
+Pruebas unitarias: 14/14 aprobadas con Node 22.16.0. El proyecto requiere Node 24.15.0 o superior dentro de la versión 24.
+Instalación offline: no completada (ENOTCACHED: xtend 4.0.2). El intento de CP-01-11 no pudo cargar Express; es un bloqueo de entorno, no una comprobación funcional del CP. API, navegador, build y smoke pendientes. No se afirma que los 29 CP hayan pasado.
+No se realizó push ni se ejecutó GitHub Actions en esta revisión.
+
+LOG REAL DE PRUEBAS UNITARIAS:
+
+> biblioteca-upao@2.0.0 test:unit
+> node scripts/reporte.mjs unitarias
+
+Node v22.16.0
+Fecha UTC: 2026-11-30T19:19:48.583Z
+Código de salida: 0
+
+(node:2908) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ UT-01 | ID con ceros iniciales (153.711076ms)
+✔ UT-02 | Rechazar formato incorrecto (175.775755ms)
+✔ UT-03 | Proteger contraseña y usar sal diferente (309.290795ms)
+✔ UT-04 | Autenticar los tres roles con datos persistidos (264.951926ms)
+✔ UT-05 | Rechazar contraseña incorrecta, ID inexistente y cuenta inactiva (179.824645ms)
+✔ UT-06 | Campos vacíos (173.28358ms)
+✔ UT-07 | Permisos por rol, CSRF y cierre de sesión (176.947787ms)
+✔ UT-08 | Bloqueo después de doce fallos (139.04193ms)
+✔ UT-09 | Caducidad y protección del token (178.00242ms)
+✔ UT-10 | Conservación de usuarios y contraseñas al reinicializar (143.967212ms)
+✔ UT-11 | No existen tablas de préstamos ni catálogo (145.106123ms)
+✔ UT-12 | Cuentas locales separadas de QA (146.995969ms)
+✔ UT-13 | Crear dos cuentas locales con estados correctos (251.187667ms)
+✔ UT-14 | Reinicio no duplica ni restablece cuentas (251.449774ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2784.401661
+
